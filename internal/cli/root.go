@@ -3,7 +3,7 @@ package cli
 import "github.com/spf13/cobra"
 
 func NewRootCommand() *cobra.Command {
-	return &cobra.Command{
+	rootCmd := &cobra.Command{
 		Use:   "aop",
 		Short: "Orchestrate AI coding agents and repository workflows",
 		Long: `A local-first, agent-neutral platform for coordinating
@@ -12,6 +12,10 @@ AI coding agents and software delivery workflows.`,
 			return cmd.Help()
 		},
 	}
+
+	rootCmd.AddCommand(newVersionCommand())
+
+	return rootCmd
 }
 
 func Execute() error {

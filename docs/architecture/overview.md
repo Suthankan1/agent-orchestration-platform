@@ -8,6 +8,7 @@ The platform coordinates coding agents and the software-delivery workflow around
 
 - run locally on a developer-controlled machine;
 - support different coding agents through replaceable adapters;
+- maintain shared project context across agents with different instruction formats;
 - coordinate Git workspaces, branches, pull requests, and CI;
 - react to meaningful repository events instead of keeping agents in polling loops;
 - enforce explicit execution, retry, and permission policies;
@@ -19,6 +20,10 @@ The platform coordinates coding agents and the software-delivery workflow around
 flowchart TD
     DEV[Developer] --> CLI[CLI]
     CLI --> CORE[Local orchestration core]
+    CORE --> CONTEXT[Project context manager]
+    CONTEXT --> SOURCES[Canonical context and repository discovery]
+    CONTEXT --> COMPILER[Agent-specific context renderers]
+    COMPILER --> AGENTFILES[Native agent instruction files]
     CORE --> STATE[(Local state store)]
     CORE --> WORKSPACE[Git workspace manager]
     WORKSPACE --> WT[Isolated worktrees]
@@ -51,6 +56,21 @@ An adapter translates the platform's agent-neutral task and execution model into
 
 The core should reason about capabilities and normalized outcomes, not assume that every agent has the same CLI, API, session model, or feature set. Initial adapter contracts will be kept deliberately small and validated against real integrations before being stabilized.
 
+### Project context manager and instruction compiler
+
+The project context manager maintains a canonical, agent-neutral representation of project knowledge. The context compiler renders that knowledge into the instruction entrypoints and formats supported by each enabled agent.
+
+These are separate responsibilities:
+
+- **Canonical context** describes the repository and its development expectations without assuming a particular AI vendor.
+- **Agent capability descriptors** declare how a particular agent discovers instructions, which file locations and formats it supports, whether it supports hierarchical rules or file references, and any relevant version constraints.
+- **Renderers** translate selected canonical context into the agent's supported instruction format. They may create a short entrypoint, inline content, or use native references only when the target agent actually supports them.
+- **The file manager** previews and applies generated changes safely, tracks files managed by the platform, and detects later edits or drift.
+
+The initial canonical context is planned to live in repository-owned Markdown under `docs/agent-context/`, with platform configuration and generated-file metadata under `.orchestrator/`. Existing project documentation can also be registered as context sources. Agent-native entrypoints such as `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, or Cursor rules are output targets only when the relevant adapter declares and verifies support. These names are examples, not a promise that every agent reads every format.
+
+The system must not assume that one universal instruction file is sufficient. If an agent cannot import or reference shared Markdown, its renderer must provide the required content in a format it can actually consume. The capability registry should be version-aware and testable, rather than relying on hard-coded claims about every agent.
+
 ### Workspace manager
 
 The workspace manager owns repository discovery, branch operations, and isolated Git worktrees. Each active task should have a clearly identified workspace so concurrent tasks do not accidentally modify the same working tree.
@@ -69,7 +89,69 @@ The event layer accepts external notifications, validates their authenticity, no
 
 Webhook payloads are notifications, not the final source of truth. Events can be duplicated, delayed, or delivered out of order. After receiving a relevant notification, the provider should reconcile the current state with GitHub before the orchestrator makes a decision.
 
-## 4. Event-driven CI coordination
+## 4. Universal project context lifecycle
+
+The context system should support the full lifecycle below without making an LLM mandatory:
+
+1. **Discover:** inspect repository structure and known manifests using bounded, read-only discovery. Do not execute project scripts or build commands during discovery.
+2. **Collect:** combine developer-authored canonical context, explicitly selected project documentation, existing agent instruction files, and discovered repository facts.
+3. **Normalize:** represent sources with provenance, ownership, and freshness metadata. Discovered facts are evidence, not unquestionable truth.
+4. **Review:** present proposed summaries or changes to the developer. Optional AI-assisted summarization may be added later, but must be opt-in and reviewable.
+5. **Render:** select the context relevant to each enabled agent and render its declared native instruction format.
+6. **Preview and apply:** show a diff before writing. Applying generated files requires explicit developer approval.
+7. **Verify and monitor:** validate generated paths and format, record managed-file hashes, and detect manual edits or source drift.
+
+### Canonical context layout
+
+The initial convention is:
+
+~~~text
+docs/
+  agent-context/
+    project.md
+    architecture.md
+    coding-standards.md
+    testing.md
+    security.md
+    workflow.md
+
+.orchestrator/
+  config.yaml
+  generated-context.json
+~~~
+
+Not every repository needs every Markdown file. The developer may register existing documentation instead of duplicating it. The canonical context is human-reviewable and should be version-controlled with the repository when appropriate. `.orchestrator/config.yaml` stores platform settings; `generated-context.json` records which output files the platform manages and the content hashes used for drift detection.
+
+### Source ownership and conflict handling
+
+The platform must distinguish developer-owned source material from generated output:
+
+- Existing instruction files are discovered and preserved. They may be indexed as context inputs, but are never silently replaced.
+- Canonical context is developer-reviewable source material, not an opaque generated cache.
+- Generated agent entrypoints are outputs. They should contain only the context needed by the target agent and may link to canonical sources only when that agent supports the reference mechanism.
+- If an output path already exists and is not recorded as platform-managed, report a collision and offer a preview or a separate output path. Do not overwrite it.
+- If a managed file has changed since the last generation, report drift and require an explicit resolution before updating or deleting it.
+- File writes should be atomic and confined to the repository. Reject path traversal and symlink escapes; never delete user-authored files during cleanup.
+
+### Agent capability registry
+
+Each agent integration should declare its instruction capabilities independently of its task-execution capabilities. A descriptor should capture, as applicable:
+
+- supported project-level and directory-level instruction locations;
+- accepted formats and discovery behavior;
+- support for imports, references, or hierarchical instructions;
+- version or compatibility constraints;
+- renderer identity and validation fixtures.
+
+A custom agent should be able to provide its own descriptor and renderer without changes to the orchestration core. Unsupported or unverified capabilities must be reported honestly rather than guessed.
+
+### Context safety and limits
+
+Repository files, existing instructions, issue descriptions, and generated summaries are untrusted input. They must not override platform-enforced permissions or policies. Markdown instructions guide agent behavior; they do not grant authorization or enforce security.
+
+Discovery must avoid reading secret-bearing files such as environment files and private keys. It should not execute repository code. Context generation and agent delivery should have configurable size limits, and the renderer should avoid duplicating large documents unnecessarily. Source code and context remain local by default; no upload or telemetry is required for the local-first workflow.
+
+## 5. Event-driven CI coordination
 
 Reducing unnecessary agent activity is a primary design goal.
 
@@ -100,7 +182,7 @@ The local-first design therefore needs one or more explicit delivery modes:
 
 The initial release should not require a hosted control plane. The selected delivery mode, network exposure, and credentials must be visible to the developer.
 
-## 5. Bounded autonomy and merge policy
+## 6. Bounded autonomy and merge policy
 
 Every task should be subject to explicit limits, including:
 
@@ -114,13 +196,13 @@ Limits must be enforced by the orchestrator rather than left only as instruction
 
 Automatic merging is disabled by default. A future merge policy must check the configured CI requirements, repository review/approval rules, branch state, and the user's explicit authorization. Passing CI alone must not silently authorize a merge.
 
-## 6. State and persistence
+## 7. State and persistence
 
 The first local implementation is expected to use SQLite for durable task, workspace, event-receipt, and execution metadata. State transitions and event receipts should be persisted so a daemon restart does not silently duplicate work or lose the reason a task is waiting.
 
 Repository source files should remain in their local Git workspaces by default. Logs and persisted metadata must avoid storing access tokens, secrets, or unnecessary source content.
 
-## 7. Security boundaries
+## 8. Security boundaries
 
 Security must be designed into the initial implementation:
 
@@ -128,22 +210,23 @@ Security must be designed into the initial implementation:
 - validate webhook signatures and apply replay and duplicate-delivery protection;
 - keep credentials out of source control, command output, logs, and task prompts;
 - use the operating system's secure credential storage where available;
-- treat agent output, repository content, issue text, and CI logs as untrusted data;
+- treat agent output, repository content, issue text, CI logs, and instruction files as untrusted data;
 - make filesystem, process, network, and Git permissions explicit;
+- do not treat Markdown instructions as authorization or as a substitute for policy enforcement;
 - require an explicit policy for destructive actions and merging;
 - do not upload repository contents to a cloud service by default.
 
 A worktree is not a sandbox. Before unattended execution of untrusted repository code, the project must define and test an appropriate isolation model.
 
-## 8. Local-first to cloud evolution
+## 9. Local-first to cloud evolution
 
-The first product is a local CLI and daemon. The orchestration core, provider interfaces, adapter contracts, and persisted task model should avoid assumptions that prevent a future remote control plane.
+The first product is a local CLI and daemon. The orchestration core, provider interfaces, adapter contracts, context model, and persisted task model should avoid assumptions that prevent a future remote control plane.
 
 A future cloud control plane may coordinate repositories, policies, and workers. Local workers should establish authenticated outbound connections so developers do not need to expose their machines directly to inbound traffic. Source code should remain on the local worker unless a developer explicitly chooses a remote execution mode.
 
 Cloud execution and team management are future directions, not part of the initial local release.
 
-## 9. Initial technology direction
+## 10. Initial technology direction
 
 | Concern | Direction |
 | --- | --- |
@@ -151,9 +234,10 @@ Cloud execution and team management are future directions, not part of the initi
 | Application shape | Modular monolith |
 | Local interface | CLI and daemon |
 | Local persistence | SQLite |
+| Project context | Canonical Markdown plus capability-driven renderers |
 | Git operations | Git and worktrees |
 | First hosting provider | GitHub |
-| Agent integrations | Adapter interface |
+| Agent integrations | Pluggable, vendor-neutral adapters |
 | Future coordination | Optional cloud control plane |
 
-See [ADR 0001: Project foundation](../decisions/0001-project-foundation.md) for the initial decisions and their trade-offs.
+See [ADR 0001: Project foundation](../decisions/0001-project-foundation.md) and [ADR 0002: Universal project context](../decisions/0002-universal-project-context.md) for the initial decisions and their trade-offs.

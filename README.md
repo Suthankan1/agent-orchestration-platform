@@ -15,12 +15,28 @@ A central goal is **event-driven agent coordination**: when an agent opens or up
 ## Project principles
 
 - **Agent-neutral:** integrations belong behind adapters; the orchestration core should not depend on one agent vendor or command-line interface.
+- **Shared project context:** maintain project knowledge once and render compatible, agent-specific instruction files without making one vendor's format the source of truth.
 - **Local-first:** the initial product runs on a developer's machine. Repository contents and agent execution remain local by default.
 - **Event-driven:** prefer verified events and authoritative state reconciliation over tight polling loops.
 - **Bounded autonomy:** retries, execution time, concurrency, and other resource budgets must be configurable and enforced.
 - **Human-controlled changes:** automatic merging is disabled by default and must be explicitly enabled through policy.
 - **Secure by default:** use least-privilege credentials, isolate workspaces, validate incoming events, and avoid exposing source code or secrets.
 - **Cloud-compatible, not cloud-dependent:** keep clear boundaries so a future control plane can coordinate local workers without requiring cloud infrastructure in the first release.
+
+## Universal project context
+
+Different coding agents discover and interpret project instructions differently. The platform is intended to keep canonical project context separate from those vendor-specific entrypoints.
+
+The planned context system will:
+
+- maintain human-reviewable project context in a canonical, repository-owned location;
+- discover useful repository facts without executing project code;
+- describe each agent's supported instruction locations and capabilities through a registry;
+- render only the instruction files needed by enabled agents;
+- preview changes and preserve existing developer-authored instruction files;
+- detect manual edits and context drift instead of silently overwriting files.
+
+This capability is planned, not implemented. See [Project context and agent compatibility](docs/project-context/overview.md) for the design.
 
 ## Intended workflow
 
@@ -44,6 +60,7 @@ The initial implementation is planned as a Go-based local CLI and daemon, organi
 | --- | --- |
 | Core runtime and CLI | Go |
 | Local state | SQLite |
+| Project context | Canonical, repository-owned context with agent-specific renderers |
 | Source control | Git and isolated worktrees |
 | First hosting integration | GitHub API and webhooks |
 | Agent integrations | Pluggable, vendor-neutral adapters |
@@ -58,10 +75,11 @@ See [Architecture overview](docs/architecture/overview.md) for component boundar
 - Public GitHub repository
 - Apache License 2.0
 - Project contribution, conduct, and security guidance
-- Initial architecture and roadmap documentation
+- Initial architecture, project-context design, and roadmap documentation
 
 **Not available yet**
 - Installable CLI or local daemon
+- Project context discovery, generation, or synchronization
 - Agent adapters
 - GitHub App or webhook implementation
 - Automated pull request or CI orchestration
@@ -76,6 +94,7 @@ The first release is not intended to:
 - replace the coding agents it coordinates;
 - require a hosted backend or upload source code to a cloud service;
 - run unbounded agent retries or unattended shell commands;
+- treat Markdown instructions as security enforcement or permission controls;
 - merge pull requests automatically without an explicit, auditable policy.
 
 ## Contributing

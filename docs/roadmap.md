@@ -22,7 +22,20 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Establish configuration discovery and validation.
 - [ ] Add the first GitHub Actions checks for formatting, tests, and static analysis.
 
-## M2 — Local orchestration foundation
+## M2 — Universal project context and agent compatibility
+
+**Status: Planned**
+
+- [ ] Define the canonical, repository-owned project context model.
+- [ ] Establish the optional `docs/agent-context/` convention and context-source registration.
+- [ ] Add bounded, read-only repository discovery with source provenance.
+- [ ] Define version-aware agent instruction capability descriptors.
+- [ ] Implement the first agent-specific instruction renderers.
+- [ ] Preview generated changes and require explicit approval before applying them.
+- [ ] Preserve unmanaged instruction files and detect edits to platform-managed outputs.
+- [ ] Add renderer fixtures, path-safety tests, and context drift tests.
+
+## M3 — Local orchestration foundation
 
 **Status: Planned**
 
@@ -32,17 +45,18 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Add a local daemon lifecycle and graceful shutdown.
 - [ ] Make task state recoverable across daemon restarts.
 
-## M3 — Agent-neutral adapter contract
+## M4 — Agent-neutral execution adapter contract
 
 **Status: Planned**
 
-- [ ] Define the minimum adapter capabilities.
+- [ ] Define the minimum task-execution adapter capabilities.
 - [ ] Define normalized execution events and outcomes.
 - [ ] Implement a fake adapter for deterministic tests.
 - [ ] Integrate the first real coding agent.
 - [ ] Support cancellation and bounded execution.
+- [ ] Connect agent execution to the project context manager.
 
-## M4 — Isolated Git workspaces
+## M5 — Isolated Git workspaces
 
 **Status: Planned**
 
@@ -52,7 +66,7 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Define safe cleanup and recovery behavior.
 - [ ] Evaluate process isolation for untrusted repository commands.
 
-## M5 — GitHub integration
+## M6 — GitHub integration
 
 **Status: Planned**
 
@@ -62,7 +76,7 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Retrieve required checks, reviews, and approval state.
 - [ ] Add a documented local event-delivery setup.
 
-## M6 — Event-driven CI lifecycle
+## M7 — Event-driven CI lifecycle
 
 **Status: Planned**
 
@@ -73,7 +87,7 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Reactivate an agent only for actionable terminal failures.
 - [ ] Enforce retry, time, concurrency, and usage budgets.
 
-## M7 — Review and merge policies
+## M8 — Review and merge policies
 
 **Status: Planned**
 
@@ -82,7 +96,7 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Keep automatic merge disabled by default.
 - [ ] Add auditable policy decisions and task history.
 
-## M8 — Multi-repository and cloud evolution
+## M9 — Multi-repository and cloud evolution
 
 **Status: Future**
 

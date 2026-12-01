@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a focused capability or improvement.
+title: "feature: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For large changes, start with a design discussion. Please explain the problem before prescribing an implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to accomplish, and what limitation are you encountering?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the outcome you would like from the platform.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What workarounds or alternative approaches have you considered?
+    validations:
+      required: false
+  - type: textarea
+    id: considerations
+    attributes:
+      label: Additional considerations
+      description: Include relevant security, privacy, compatibility, or operational considerations.
+    validations:
+      required: false

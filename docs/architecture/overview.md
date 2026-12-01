@@ -58,18 +58,20 @@ The core should reason about capabilities and normalized outcomes, not assume th
 
 ### Project context manager and instruction compiler
 
-The project context manager maintains a canonical, agent-neutral representation of project knowledge. The context compiler renders that knowledge into the instruction entrypoints and formats supported by each enabled agent.
+The project context manager maintains a canonical, agent-neutral representation of project knowledge. The context compiler renders that knowledge into the instruction entrypoints and formats supported by each enabled agent profile.
 
 These are separate responsibilities:
 
 - **Canonical context** describes the repository and its development expectations without assuming a particular AI vendor.
-- **Agent capability descriptors** declare how a particular agent discovers instructions, which file locations and formats it supports, whether it supports hierarchical rules or file references, and any relevant version constraints.
-- **Renderers** translate selected canonical context into the agent's supported instruction format. They may create a short entrypoint, inline content, or use native references only when the target agent actually supports them.
+- **Agent capability profiles** declare how a specific product/client surface discovers instructions, which file locations and formats it supports, whether it supports hierarchical rules or imports, and relevant version constraints.
+- **Renderers** translate selected canonical context into the profile's native instruction format. They create only the smallest useful set of entrypoints and use native references only when the target profile supports them.
 - **The file manager** previews and applies generated changes safely, tracks files managed by the platform, and detects later edits or drift.
 
-The initial canonical context is planned to live in repository-owned Markdown under `docs/agent-context/`, with platform configuration and generated-file metadata under `.orchestrator/`. Existing project documentation can also be registered as context sources. Agent-native entrypoints such as `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, or Cursor rules are output targets only when the relevant adapter declares and verifies support. These names are examples, not a promise that every agent reads every format.
+The initial canonical context is planned to live in repository-owned Markdown under `docs/agent-context/`, with platform configuration and generated-file metadata under `.orchestrator/`. Existing project documentation can also be registered as context sources.
 
-The system must not assume that one universal instruction file is sufficient. If an agent cannot import or reference shared Markdown, its renderer must provide the required content in a format it can actually consume. The capability registry should be version-aware and testable, rather than relying on hard-coded claims about every agent.
+Compatibility is surface- and version-specific, not just vendor-specific. For example, GitHub Copilot Chat, Copilot CLI, cloud agent, and code review do not all support the same instruction mechanisms. The system must not assume that one universal instruction file is sufficient, nor generate every possible vendor-specific file. See [Agent instruction compatibility and file generation](../project-context/agent-compatibility.md) for the current matrix and generation policy.
+
+The system must not assume that every agent can import or reference shared Markdown. If a profile lacks a documented import mechanism, its renderer must include essential instructions in the native entrypoint or use another verified mechanism. Capability claims must be version-aware and testable.
 
 ### Workspace manager
 
@@ -97,7 +99,7 @@ The context system should support the full lifecycle below without making an LLM
 2. **Collect:** combine developer-authored canonical context, explicitly selected project documentation, existing agent instruction files, and discovered repository facts.
 3. **Normalize:** represent sources with provenance, ownership, and freshness metadata. Discovered facts are evidence, not unquestionable truth.
 4. **Review:** present proposed summaries or changes to the developer. Optional AI-assisted summarization may be added later, but must be opt-in and reviewable.
-5. **Render:** select the context relevant to each enabled agent and render its declared native instruction format.
+5. **Render:** resolve each selected agent/client profile and render only its documented native instruction formats.
 6. **Preview and apply:** show a diff before writing. Applying generated files requires explicit developer approval.
 7. **Verify and monitor:** validate generated paths and format, record managed-file hashes, and detect manual edits or source drift.
 
@@ -120,7 +122,7 @@ docs/
   generated-context.json
 ~~~
 
-Not every repository needs every Markdown file. The developer may register existing documentation instead of duplicating it. The canonical context is human-reviewable and should be version-controlled with the repository when appropriate. `.orchestrator/config.yaml` stores platform settings; `generated-context.json` records which output files the platform manages and the content hashes used for drift detection.
+Not every repository needs every Markdown file. The developer may register existing documentation instead of duplicating it. The canonical context is human-reviewable and should be version-controlled with the repository when appropriate. `.orchestrator/config.yaml` stores platform settings; `generated-context.json` records which files the platform manages, their renderer/profile identity, and the content hashes used for drift detection.
 
 ### Source ownership and conflict handling
 
@@ -128,20 +130,21 @@ The platform must distinguish developer-owned source material from generated out
 
 - Existing instruction files are discovered and preserved. They may be indexed as context inputs, but are never silently replaced.
 - Canonical context is developer-reviewable source material, not an opaque generated cache.
-- Generated agent entrypoints are outputs. They should contain only the context needed by the target agent and may link to canonical sources only when that agent supports the reference mechanism.
+- Generated agent entrypoints are outputs. They should contain only the context needed by the target profile and may link to canonical sources only when that profile supports the reference mechanism.
 - If an output path already exists and is not recorded as platform-managed, report a collision and offer a preview or a separate output path. Do not overwrite it.
 - If a managed file has changed since the last generation, report drift and require an explicit resolution before updating or deleting it.
 - File writes should be atomic and confined to the repository. Reject path traversal and symlink escapes; never delete user-authored files during cleanup.
 
 ### Agent capability registry
 
-Each agent integration should declare its instruction capabilities independently of its task-execution capabilities. A descriptor should capture, as applicable:
+Each profile should declare:
 
+- product and client-surface identifiers;
 - supported project-level and directory-level instruction locations;
-- accepted formats and discovery behavior;
-- support for imports, references, or hierarchical instructions;
-- version or compatibility constraints;
-- renderer identity and validation fixtures.
+- accepted formats and required frontmatter;
+- discovery, import, hierarchy, and precedence behavior;
+- version constraints and relevant settings;
+- official evidence URLs, last verification date, and compatibility fixtures.
 
 A custom agent should be able to provide its own descriptor and renderer without changes to the orchestration core. Unsupported or unverified capabilities must be reported honestly rather than guessed.
 
@@ -234,10 +237,10 @@ Cloud execution and team management are future directions, not part of the initi
 | Application shape | Modular monolith |
 | Local interface | CLI and daemon |
 | Local persistence | SQLite |
-| Project context | Canonical Markdown plus capability-driven renderers |
+| Project context | Canonical Markdown plus surface-aware capability-driven renderers |
 | Git operations | Git and worktrees |
 | First hosting provider | GitHub |
 | Agent integrations | Pluggable, vendor-neutral adapters |
 | Future coordination | Optional cloud control plane |
 
-See [ADR 0001: Project foundation](../decisions/0001-project-foundation.md) and [ADR 0002: Universal project context](../decisions/0002-universal-project-context.md) for the initial decisions and their trade-offs.
+See [ADR 0001: Project foundation](../decisions/0001-project-foundation.md), [ADR 0002: Universal project context](../decisions/0002-universal-project-context.md), and [ADR 0003: Surface-aware agent compatibility](../decisions/0003-agent-compatibility-and-rendering.md) for the initial decisions and their trade-offs.

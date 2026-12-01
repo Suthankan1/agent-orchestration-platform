@@ -15,8 +15,8 @@ The platform should let a developer maintain project knowledge once and produce 
 - Maintain a canonical, human-reviewable source of project context.
 - Reuse existing repository documentation rather than creating unnecessary duplicates.
 - Discover useful repository facts through bounded, read-only inspection.
-- Describe agent instruction capabilities explicitly and per supported version.
-- Render only the formats needed by enabled agent integrations.
+- Describe agent instruction capabilities explicitly per product, client surface, and supported version.
+- Render only the formats needed by enabled agent profiles.
 - Preview all generated changes and require approval before applying them.
 - Preserve developer-authored files and detect changes to generated files.
 - Keep repository content local by default.
@@ -32,7 +32,8 @@ The first context-system implementation will not:
 - claim universal support for one instruction filename;
 - silently change architecture or coding decisions based on inferred repository facts;
 - upload source code or project context to a hosted service;
-- treat generated Markdown as a security boundary.
+- treat generated Markdown as a security boundary;
+- automatically configure MCP servers, hooks, or other executable integrations.
 
 ## 4. Context source model
 
@@ -86,46 +87,50 @@ The canonical context model should represent:
 - contribution and delivery workflow;
 - source provenance, ownership, and freshness.
 
-Platform configuration is separate from project knowledge. The proposed `.orchestrator/config.yaml` should select enabled integrations, registered context sources, generation preferences, and safety settings. It should not become an opaque copy of all documentation.
+Platform configuration is separate from project knowledge. The proposed `.orchestrator/config.yaml` should select enabled agent profiles, registered context sources, generation preferences, and safety settings. It should not become an opaque copy of all documentation.
 
-The context model must support scoped guidance where an agent supports it, such as repository-wide instructions and directory-specific rules. When a target agent does not support scoped rules, the renderer must choose a safe supported alternative and explain any loss of specificity.
+The context model must support scoped guidance where an agent profile supports it, such as repository-wide instructions and directory-specific rules. When a target profile does not support scoped rules, the renderer must choose a safe supported alternative and explain any loss of specificity.
 
 ## 6. Agent capability registry
 
-Instruction support is separate from task execution support. An agent adapter should publish a capability descriptor that can be validated independently.
+Instruction support is separate from task-execution support. A profile should identify the product, client surface, and tested version range.
 
 A descriptor may declare:
 
-- agent identifier and tested version range;
+- stable agent/product identifier and client profile identifier;
+- tested version range and relevant settings;
 - project-level instruction entrypoints;
 - directory-scoped instruction locations;
-- accepted file formats;
+- accepted formats and frontmatter requirements;
 - instruction discovery and precedence behavior;
-- support for imports, references, or linked files;
-- renderer implementation and validation fixtures.
+- support for imports, references, or hierarchical context;
+- official evidence URLs, last verification date, and compatibility fixtures.
 
 Capabilities must be version-aware and evidence-based. The platform must not infer that an agent supports a file merely because another agent supports the same file. When support is unknown, report it as unknown and avoid writing that format automatically.
 
-The registry should allow third parties to add an agent descriptor and renderer without changing the orchestration core.
+The registry should allow third parties to add an agent profile and renderer without changes to the orchestration core.
+
+For the current Codex, Claude Code, Cursor, GitHub Copilot, and Gemini CLI compatibility matrix and default output policy, see [Agent instruction compatibility and file generation](agent-compatibility.md).
 
 ## 7. Context compilation and rendering
 
 The context compiler should:
 
-1. select canonical context and registered sources relevant to the target agent and task;
-2. apply explicit scope and precedence rules;
-3. respect any supported context-size budget;
-4. render the selected content into the target agent's native format;
-5. validate output paths and format;
-6. produce a preview diff before any write.
+1. resolve the exact enabled agent profile and its verified capabilities;
+2. select canonical context and registered sources relevant to that profile;
+3. apply explicit scope and precedence rules;
+4. respect supported context-size budgets;
+5. render the selected content into the profile's native instruction format;
+6. validate output paths, format, frontmatter, and imports;
+7. produce a preview diff before any write.
 
-A renderer may generate a small entrypoint that references canonical documents only if the target agent supports that reference mechanism. Otherwise it must inline the necessary instructions or create the appropriate native files. The renderer should avoid duplicating large documentation unnecessarily.
+A renderer may generate a short entrypoint that references canonical documents only if the target profile supports that reference mechanism. Otherwise it must inline essential instructions or create the appropriate native files. The renderer should avoid duplicating large documentation unnecessarily.
 
 The first implementation should be deterministic and template-based. Optional AI-assisted summarization can be evaluated later, must be disabled by default, and must produce reviewable proposals rather than silently changing canonical context.
 
 ## 8. Generated-file ownership and safe updates
 
-The proposed `.orchestrator/generated-context.json` manifest records platform-managed output paths, their adapter/renderer identity, and the content hash last written by the platform.
+The proposed `.orchestrator/generated-context.json` manifest records platform-managed output paths, their profile/renderer identity, the profile version or capability revision, and the content hash last written by the platform.
 
 Safe update rules:
 
@@ -163,22 +168,23 @@ A generated instruction file can guide an agent, but it cannot guarantee that th
 ## 11. Initial implementation sequence
 
 1. Define the canonical context types and source provenance model.
-2. Add config parsing for context source registration.
+2. Add config parsing for context source registration and selected agent profiles.
 3. Implement bounded static discovery for a small set of repository manifests.
-4. Define the agent instruction capability descriptor.
-5. Implement a deterministic renderer for the first verified agent format.
+4. Define the surface- and version-aware agent instruction capability descriptor.
+5. Implement a deterministic renderer for the first verified agent profile.
 6. Add preview/diff and explicit apply.
 7. Add generated-file manifest, collision protection, and drift detection.
-8. Add additional renderers only after compatibility fixtures verify their behavior.
+8. Add further renderers only after compatibility fixtures and product-version checks verify their behavior.
 
 ## 12. Acceptance criteria for the first usable slice
 
 - A repository can be inspected without executing its code.
 - Discovered facts identify their source and are not presented as confirmed developer decisions.
 - A developer can review the proposed canonical context.
-- The renderer emits only a format declared by an enabled, verified capability descriptor.
+- The renderer emits only a format declared by an enabled, evidence-backed profile.
 - A dry run shows exact file additions and changes without modifying the repository.
 - Applying output never overwrites an unmanaged file.
 - A subsequent run is idempotent when inputs are unchanged.
 - Manual edits to managed outputs are detected before an update.
 - Tests cover path traversal, symlink escapes, collisions, and drift.
+- Compatibility evidence distinguishes documentation support from actual runtime verification.

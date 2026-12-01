@@ -31,12 +31,12 @@ The planned context system will:
 
 - maintain human-reviewable project context in a canonical, repository-owned location;
 - discover useful repository facts without executing project code;
-- describe each agent's supported instruction locations and capabilities through a registry;
-- render only the instruction files needed by enabled agents;
+- describe each agent's supported instruction locations and capabilities through a surface- and version-aware registry;
+- render only the instruction files needed by enabled agent profiles;
 - preview changes and preserve existing developer-authored instruction files;
 - detect manual edits and context drift instead of silently overwriting files.
 
-This capability is planned, not implemented. See [Project context and agent compatibility](docs/project-context/overview.md) for the design.
+This capability is planned, not implemented. See [Project context and agent compatibility](docs/project-context/overview.md) and the [agent instruction compatibility matrix](docs/project-context/agent-compatibility.md) for the design.
 
 ## Intended workflow
 

@@ -29,11 +29,12 @@ This roadmap describes the intended development order. It is not a delivery-date
 - [ ] Define the canonical, repository-owned project context model.
 - [ ] Establish the optional `docs/agent-context/` convention and context-source registration.
 - [ ] Add bounded, read-only repository discovery with source provenance.
-- [ ] Define version-aware agent instruction capability descriptors.
-- [ ] Implement the first agent-specific instruction renderers.
+- [ ] Define version- and client-surface-aware agent instruction capability profiles.
+- [ ] Maintain an evidence-backed compatibility matrix for Codex, Claude Code, Cursor, GitHub Copilot, and Gemini CLI.
+- [ ] Implement deterministic renderers for supported native instruction formats.
 - [ ] Preview generated changes and require explicit approval before applying them.
 - [ ] Preserve unmanaged instruction files and detect edits to platform-managed outputs.
-- [ ] Add renderer fixtures, path-safety tests, and context drift tests.
+- [ ] Add renderer fixtures, profile compatibility checks, path-safety tests, and context drift tests.
 
 ## M3 — Local orchestration foundation
 

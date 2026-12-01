@@ -1,0 +1,19 @@
+---
+description: "Documentation and architecture-writing rules for this repository"
+globs: "docs/**/*.md"
+alwaysApply: false
+---
+
+# Project documentation rules
+
+Apply these rules when editing Markdown under `docs/`.
+
+- Preserve the distinction between implemented, planned, and future capabilities. This repository is pre-alpha; design documentation is not proof of implementation.
+- Read the relevant architecture overview, project-context documentation, roadmap, and accepted ADRs before changing related material.
+- Treat accepted ADRs as recorded decisions. To change an accepted decision, explain the trade-off and add a superseding ADR instead of silently rewriting history.
+- Keep architecture consistent with a local-first Go modular monolith. Do not introduce microservices, a hosted backend, or cloud dependencies without a demonstrated requirement and an explicit decision.
+- Keep agent instruction compatibility surface- and version-aware. Do not assume all clients from one vendor support the same files or imports.
+- Use official product documentation for compatibility claims. Mark whether a claim is documentation-derived, fixture-tested, or runtime-verified.
+- Prefer concise, actionable guidance. Avoid duplicating the full content of `AGENTS.md` or vendor-specific instruction files.
+- Verify relative Markdown links, headings, tables, and Mermaid diagrams after editing.
+- Update the roadmap only when the implementation status has genuinely changed; documentation alone does not complete an implementation milestone.

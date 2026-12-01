@@ -1,0 +1,21 @@
+---
+description: "Go implementation conventions for the planned orchestration runtime"
+globs: "**/*.go"
+alwaysApply: false
+---
+
+# Go development rules
+
+Apply these rules when editing Go source files.
+
+- Use the Go version declared by the repository's `go.mod`; do not select or upgrade it without a reason.
+- Run `gofmt` on changed Go files.
+- Keep the initial application a modular monolith with clear package boundaries. Do not create microservices or distributed infrastructure prematurely.
+- Prefer the standard library and small dependencies. Explain the need for new runtime dependencies.
+- Accept `context.Context` explicitly for operations that can block or outlive a request; propagate cancellation and deadlines.
+- Return errors with useful context. Do not discard errors or use panics for ordinary error handling.
+- Keep package APIs small and avoid unnecessary global mutable state.
+- Use argument arrays rather than shell-string construction for subprocesses. Validate paths and constrain filesystem operations to the intended workspace.
+- Add deterministic tests for behavior, edge cases, cancellation, and security boundaries. Avoid tests that depend on real external services unless they are explicitly integration tests.
+- Run relevant checks, including `go test ./...` and `go vet ./...` when the repository is ready for them. Report checks that were not run honestly.
+- Do not implement future roadmap capabilities as incidental extras to a smaller task.

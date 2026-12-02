@@ -1,0 +1,60 @@
+name: PR metadata
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, ready_for_review]
+
+# Read metadata from the event only. Never check out or execute PR-head code.
+permissions: {}
+
+jobs:
+  template:
+    name: PR template and issue linkage
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate PR body
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+
+          REQUIRED = ('Issue', 'Summary', 'Change type', 'Changes', 'Acceptance criteria', 'Validation', 'Security and compatibility', 'Checklist')
+          NARRATIVE = ('Summary', 'Changes', 'Acceptance criteria', 'Validation', 'Security and compatibility')
+
+          def validate(body):
+              body = re.sub(r'<!--.*?-->', '', body or '', flags=re.S)
+              headings = list(re.finditer(r'^## ([^\n]+?)[ \t]*$', body, flags=re.M))
+              sections = {}
+              errors = []
+              for index, match in enumerate(headings):
+                  name = match.group(1).strip()
+                  end = headings[index + 1].start() if index + 1 < len(headings) else len(body)
+                  if name in REQUIRED and name in sections:
+                      errors.append('Duplicate section: ' + name)
+                  sections[name] = body[match.end():end].strip()
+              for name in REQUIRED:
+                  if name not in sections:
+                      errors.append('Missing section: ' + name)
+              for name in NARRATIVE:
+                  if name in sections and not sections[name]:
+                      errors.append('Empty section: ' + name)
+              if not re.search(r'(?im)^[ \t]*(?:closes|fixes|resolves|refs)[ \t]+#[1-9][0-9]*\b', sections.get('Issue', '')):
+                  errors.append('Issue section must contain Closes #N or Refs #N.')
+              if not re.search(r'(?im)^- \[[xX]\][ \t]+\S', sections.get('Change type', '')):
+                  errors.append('Select at least one change type.')
+              if not re.search(r'(?m)^- \[[ xX]\][ \t]+\S', sections.get('Checklist', '')):
+                  errors.append('Checklist must include checklist items.')
+              return errors
+
+          with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as event_file:
+              event = json.load(event_file)
+          errors = validate(event['pull_request'].get('body'))
+          if errors:
+              for error in errors:
+                  print(error)
+              raise SystemExit(1)
+          print('PR body structure and issue reference present. Review factual evidence separately.')
+          PY

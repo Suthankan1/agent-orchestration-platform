@@ -32,6 +32,14 @@ Suggested branch prefixes:
 - `test/` — tests
 - `chore/` — maintenance and tooling
 
+## Issue-driven development and required PR format
+
+All human and AI-assisted changes must start from a tracked issue. Use the [task index](docs/development/task-index.md) to find planned work and satisfy its dependencies. For an unplanned fix, create an issue first. Fork or branch from the current `main`; use a focused Conventional Commit and open a PR instead of pushing implementation directly to `main`.
+
+Use the complete [PR template](.github/PULL_REQUEST_TEMPLATE.md), including when creating a PR via the CLI or API. Put `Closes #N` in the Issue section only if the linked task is fully resolved; otherwise use `Refs #N`. Explain acceptance evidence, exact checks run, not-run checks, and security/compatibility impact. Never fabricate test results, approve your own work as a substitute for independent review, or bypass required checks. Keep the issue open for incomplete work.
+
+The PR metadata workflow checks structure and issue-reference syntax, not whether a referenced issue exists, whether claims are true, or whether all task criteria are satisfied. Maintainers must review those separately. The workflow uses base-branch instructions and event metadata only, with no PR-code checkout, secrets, or write permissions. After it is merged, enable a repository ruleset or branch protection for `main` requiring PRs and the **PR template and issue linkage** status check, plus Go CI checks when available. Select the check only after a real successful workflow run. Enable required approvals according to contributor availability; review exceptions explicitly. Repository settings must be verified separately; this documentation does not enable protection.
+
 ## Commit messages
 
 Use concise, imperative Conventional Commit-style messages:

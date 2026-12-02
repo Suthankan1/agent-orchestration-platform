@@ -1,6 +1,10 @@
+## Issue
+
+<!-- Use Closes #N only if this PR fully resolves the task. Use Refs #N for partial work. -->
+
 ## Summary
 
-Describe the change and the problem it solves.
+<!-- Explain the problem, intended outcome and scope. -->
 
 ## Change type
 
@@ -13,11 +17,15 @@ Describe the change and the problem it solves.
 
 ## Changes
 
-List the important changes in this pull request.
+<!-- Describe the actual implementation or documentation changes. -->
+
+## Acceptance criteria
+
+<!-- Map the linked issue's acceptance criteria to evidence. Identify incomplete items. -->
 
 ## Validation
 
-Describe the checks you ran and their results.
+<!-- List commands actually run, results, and checks not run with reasons. -->
 
 - [ ] Tests added or updated where appropriate
 - [ ] Relevant tests pass locally
@@ -26,15 +34,14 @@ Describe the checks you ran and their results.
 
 ## Security and compatibility
 
-- Does this change affect credentials, process execution, filesystem access, webhooks, permissions, or merge behavior?
-- Does it change a public interface or configuration format?
-- Are there migration or compatibility considerations?
-
-If not applicable, write "Not applicable" and briefly explain why.
+<!-- Describe security/privacy, credential, permission, filesystem, compatibility and migration implications.
+If none, state Not applicable and explain why. -->
 
 ## Checklist
 
-- [ ] This pull request has a focused scope.
-- [ ] I have reviewed the contribution guidelines.
-- [ ] I have not included secrets, credentials, or private repository data.
-- [ ] I have documented known limitations or follow-up work.
+- [ ] Focused scope and linked issue
+- [ ] Contribution and agent guidelines reviewed
+- [ ] No secrets, credentials or private repository data included
+- [ ] Limitations and follow-up work documented
+
+<!-- Check only items actually satisfied. Draft PRs may report pending validation. -->

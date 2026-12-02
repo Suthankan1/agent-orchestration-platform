@@ -45,3 +45,12 @@ This Copilot file is intentionally self-contained; do not assume the current Cop
 - Keep repository contents local by default; do not introduce source uploads or telemetry without an explicit, documented opt-in decision.
 
 Markdown instructions are guidance only. They do not grant permissions or replace trusted policy enforcement.
+
+## Issue-driven delivery
+
+- Use the [task index](docs/development/task-index.md) and the linked issue's scope, dependencies and acceptance criteria. Create an issue for unplanned work.
+- Branch from current main and open a focused PR; do not push implementation directly to main.
+- Read and fill every section of `.github/PULL_REQUEST_TEMPLATE.md` for every PR, including API/CLI-created PRs. Use `Closes #N` for complete work or `Refs #N` for partial work in the Issue section.
+- Report actual validation evidence, not-run checks, security/compatibility impact and limitations. Do not falsely check boxes, bypass review or merge protections, or close incomplete work.
+- A passing metadata check proves structure only, not correctness or authorization.
+

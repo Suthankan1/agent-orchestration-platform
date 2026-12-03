@@ -2,6 +2,8 @@
 
 This roadmap describes the intended development order. It is not a delivery-date commitment. Scope may change as the architecture is tested against real coding-agent and GitHub workflows.
 
+See the [issue-driven task index](development/task-index.md) for detailed tasks, prerequisites, validation plans and acceptance criteria. GitHub issues track implementation work; roadmap checkboxes change only when work is verified.
+
 ## M0 — Open-source foundation
 
 **Status: Completed**
@@ -14,11 +16,11 @@ This roadmap describes the intended development order. It is not a delivery-date
 
 ## M1 — Go CLI foundation
 
-**Status: Planned**
+**Status: In progress**
 
-- [ ] Establish the Go module and supported Go version.
-- [ ] Create a small, testable CLI entry point.
-- [ ] Add version and help output.
+- [x] Establish the Go module and supported Go version.
+- [x] Create a small, testable CLI entry point.
+- [x] Add version and help output.
 - [ ] Establish configuration discovery and validation.
 - [ ] Add the first GitHub Actions checks for formatting, tests, and static analysis.
 
